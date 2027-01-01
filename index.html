@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17131e">
+  <meta name="description" content="Deine private Gothic-Bibliothek">
+  <title>Meine persönliche Bücherwelt</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">✦</div>
+        <div><strong>Meine persönliche</strong><span>Bücherwelt</span></div>
+      </div>
+      <nav aria-label="Hauptnavigation">
+        <button class="nav-item active" data-view="home">⌂ <span>Übersicht</span></button>
+        <button class="nav-item" data-view="library">▤ <span>Meine Bibliothek</span></button>
+        <button class="nav-item" data-view="wishlist">♡ <span>Wunschliste</span></button>
+        <button class="nav-item" data-view="collections">✧ <span>Sammlungen</span></button>
+        <button class="nav-item" data-view="sub">≣ <span>Mein SuB</span></button>
+        <button class="nav-item" data-view="stats">◔ <span>Statistik</span></button>
+        <button class="nav-item" data-view="profile">⚙ <span>Mein Bereich</span></button>
+      </nav>
+      <div class="sidebar-note"><span aria-hidden="true">💀 🥀 🕯️</span><br>Ein kleines Reich aus Geschichten.</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">DEIN PRIVATES LESE-REFUGIUM</p>
+          <h1 id="page-title">Willkommen in deiner Bücherwelt</h1>
+        </div>
+        
+      </header>
+
+      <section id="home-view" class="view">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">ZWISCHEN TINTENSCHWARZ UND VIOLETT</p>
+            <h2>Jede Geschichte<br>findet hier ihren Platz.</h2>
+            <p>Verwalte deine Bücher, sammle deine Wünsche und behalte deinen Lesefortschritt im Blick.</p>
+            <button class="primary-btn" id="hero-add">＋ Buch eintragen</button>
+          </div>
+          <div class="moon-art" aria-hidden="true"><div class="moon"></div><svg class="bat b1" viewBox="0 0 100 40" aria-hidden="true"><path d="M50 14l4-7 2 8c8-8 22-14 43-10-8 4-11 10-11 18-7-6-14-5-18 2-5-6-11-4-14 3l-6 9-6-9c-3-7-9-9-14-3-4-7-11-8-18-2 0-8-3-14-11-18 21-4 35 2 43 10l2-8z"/></svg><svg class="bat b2" viewBox="0 0 100 40" aria-hidden="true"><path d="M50 14l4-7 2 8c8-8 22-14 43-10-8 4-11 10-11 18-7-6-14-5-18 2-5-6-11-4-14 3l-6 9-6-9c-3-7-9-9-14-3-4-7-11-8-18-2 0-8-3-14-11-18 21-4 35 2 43 10l2-8z"/></svg><svg class="bat b3" viewBox="0 0 100 40" aria-hidden="true"><path d="M50 14l4-7 2 8c8-8 22-14 43-10-8 4-11 10-11 18-7-6-14-5-18 2-5-6-11-4-14 3l-6 9-6-9c-3-7-9-9-14-3-4-7-11-8-18-2 0-8-3-14-11-18 21-4 35 2 43 10l2-8z"/></svg><span>✦</span><i>✧</i></div>
+        </div>
+        <p class="quote"><span aria-hidden="true">🥀</span> <q id="quote">Manche Geschichten erwachen erst bei Mondschein.</q> <span aria-hidden="true">🥀</span></p>
+        <div class="stats">
+          <article class="stat-card"><span>In deiner Bibliothek</span><strong id="owned-count">0</strong><small>Bücher in deinem Besitz</small></article>
+          <article class="stat-card"><span>Auf deiner Wunschliste</span><strong id="wish-count">0</strong><small>Für später vorgemerkt</small></article>
+          <article class="stat-card"><span>Bereits gelesen</span><strong id="read-count">0</strong><small>Geschichten erlebt</small></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">DEIN REGAL</p><h2>Zuletzt hinzugefügt</h2></div><button class="text-btn" data-view="library">Alle Bücher ansehen →</button></div>
+        <div id="recent-books" class="book-grid empty-state"><div class="empty-icon">♧</div><h3>Dein Regal wartet auf Geschichten</h3><p>Füge dein erstes Buch hinzu und beginne, deine persönliche Sammlung aufzubauen.</p></div>
+      </section>
+
+      <section id="library-view" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">DEINE SAMMLUNG</p><h2>Meine Bibliothek</h2></div><button class="primary-btn" id="add-book-library">＋ Buch hinzufügen</button></div>
+        <div class="toolbar">
+          <input id="q-library" type="search" placeholder="Titel, Autor, Reihe, Trope oder ISBN" aria-label="Bibliothek durchsuchen">
+          <select id="f-status" aria-label="Lesestatus"><option value="">Jeder Lesestatus</option><option>Ungelesen</option><option>Begonnen</option><option>Pausiert</option><option>Gelesen</option></select>
+          <select id="f-edges" aria-label="Farbschnitt"><option value="">Mit und ohne Farbschnitt</option><option value="yes">Mit Farbschnitt</option><option value="no">Ohne Farbschnitt</option></select>
+          <button type="button" class="secondary-btn" id="shelf-toggle"></button>
+        </div>
+        <div id="library-books" class="book-grid empty-state"><div class="empty-icon">▤</div><h3>Noch ist dein Regal leer</h3><p>Hier erscheinen alle Bücher, die du besitzt.</p></div>
+      </section>
+
+      <section id="wishlist-view" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">WAS ALS NÄCHSTES KOMMT</p><h2>Meine Wunschliste</h2></div><button class="primary-btn" id="add-wish">＋ Wunsch hinzufügen</button></div>
+        <div class="toolbar"><input id="q-wishlist" type="search" placeholder="Wunschliste durchsuchen" aria-label="Wunschliste durchsuchen"></div>
+        <div id="wishlist-books" class="book-grid empty-state"><div class="empty-icon">♡</div><h3>Platz für deine nächsten Obsessionen</h3><p>Merke dir Bücher, die bald bei dir einziehen sollen.</p></div>
+      </section>
+
+      <section id="collections-view" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">NACH DEINEN REGELN</p><h2>Deine Sammlungen</h2></div><button class="primary-btn" id="add-collection">＋ Sammlung erstellen</button></div>
+        <div id="collection-list" class="collection-grid"></div>
+      </section>
+      <section id="sub-view" class="view hidden">
+        <p id="sub-count"></p>
+        <div class="toolbar"><select id="sub-filter" aria-label="Sammlung für die Zufallswahl"></select><button type="button" class="primary-btn" id="sub-random">🔮 Was lese ich als Nächstes?</button></div>
+        <div id="sub-result" role="status"></div>
+        <div id="sub-books" class="book-grid"></div>
+      </section>
+      <section id="stats-view" class="view hidden">
+        <label class="year-pick">Jahr<select id="stat-year"></select></label>
+        <h2>Jahresziel</h2>
+        <label class="year-pick">Wie viele Bücher willst du lesen?<input id="goal-books" type="number" min="0" placeholder="z. B. 50"></label>
+        <div id="goal-progress"></div>
+        <h2>Meine Challenges</h2>
+        <form id="challenge-form"><input id="challenge-title" required placeholder="z. B. 5 Mafia-Romane" aria-label="Name der Challenge"><input id="challenge-target" type="number" min="1" required placeholder="Ziel" aria-label="Ziel als Zahl"><button class="secondary-btn">Hinzufügen</button></form>
+        <div id="challenge-list"></div>
+        <details class="trope-settings" id="suggestions"><summary>Vorschläge</summary><p>Tippe auf „Übernehmen“. Namen und Zielzahl kannst du vorher oder später ändern.</p><div id="suggestion-list"></div></details>
+        <h2>Jahresübersicht</h2>
+        <div id="year-summary"></div>
+      </section>
+      <section id="profile-view" class="view hidden">
+        <div class="section-heading"><h2>Einstellungen</h2></div>
+        <div class="settings">
+          <label>Dein Name<input id="set-name" placeholder="Wie soll ich dich nennen?"></label>
+          <label>Darstellung<select id="set-mode"><option value="dark">Dunkel</option><option value="light">Hell</option></select></label>
+          <label>Motiv<select id="set-motif"><option value="skull">Totenkopf und Rosen</option><option value="web">Spinnweben und Mond</option><option value="roses">Schwarze Rosen</option><option value="library">Dunkle Bibliothek</option><option value="none">Ohne Motiv</option></select></label>
+          <label>Hintergrund<select id="set-bg"><option value="night">Nachtschwarz</option><option value="plum">Pflaume</option><option value="blood">Blutrot</option><option value="forest">Dunkler Wald</option><option value="ink">Tintenblau</option><option value="stone">Gruftgrau</option></select></label>
+          <label>Akzentfarbe<select id="set-accent"><option value="violet">Violett</option><option value="wine">Weinrot</option><option value="emerald">Smaragd</option><option value="blue">Mitternachtsblau</option></select></label>
+          <label>Wo kaufst du am liebsten?<select id="set-shop"><option value="thalia">Thalia</option><option value="amazon">Amazon</option></select></label>
+          <label>Benachrichtigungen<select disabled><option>Noch nicht verfügbar</option></select></label>
+        </div>
+        <div class="settings trope-settings">
+          <details><summary>Meine Tropes <span id="trope-total"></span></summary>
+          <p>Tippe auf ⓘ für die Beschreibung. Zum Umbenennen in das Feld tippen.</p>
+          <form id="trope-form"><input id="trope-new" placeholder="Neuer Trope" aria-label="Neuer Trope"><button class="secondary-btn">Hinzufügen</button></form>
+          <input id="trope-search" type="search" placeholder="Trope suchen" aria-label="Trope suchen">
+          <div id="trope-list"></div></details>
+        </div>
+      </section>
+      <div class="backup"><button class="secondary-btn" id="export-data">Sicherung speichern</button><label class="secondary-btn">Sicherung laden<input type="file" id="import-data" accept=".json" hidden></label></div>
+      <div class="ornament" aria-hidden="true">🥀 ─── 💀 ─── 🥀</div>
+      <footer>✦ Deine Bücherwelt · Privat auf diesem Gerät gespeichert</footer>
+    </main>
+  </div>
+
+  <dialog id="book-dialog">
+    <form method="dialog" id="book-form">
+      <div class="dialog-head"><div><p class="eyebrow">EIN NEUES KAPITEL</p><h2 id="dialog-title">Buch hinzufügen</h2></div><button type="button" data-close class="close-btn" aria-label="Schließen">×</button></div>
+      <input type="hidden" name="cover">
+      <div class="scan"><button type="button" class="primary-btn" id="scan-btn">ISBN scannen</button><button type="button" class="secondary-btn" id="lookup-btn">Daten zur ISBN abrufen</button></div>
+      <video id="scan-video" class="hidden" playsinline muted></video>
+      <p id="scan-status" role="status"></p>
+      <div class="scan"><label class="secondary-btn">📷 Cover fotografieren<input type="file" class="photo" accept="image/*" capture="environment" hidden></label><label class="secondary-btn">Bild auswählen<input type="file" class="photo" accept="image/*" hidden></label><button type="button" class="secondary-btn" id="remove-cover">Cover entfernen</button></div>
+      <img id="cover-preview" class="hidden" alt="Vorschau des Covers">
+      <label>Titel<input name="title" required placeholder="Wie heißt das Buch?"></label>
+      <label>Autor/in<input name="author" placeholder="Name der Autorin oder des Autors"></label>
+      <div class="form-row">
+        <label>Reihe<input name="series" placeholder="Name der Reihe"></label>
+        <label>Band<input name="volume" type="number" min="0" step="0.5"></label>
+      </div>
+      <div class="form-row">
+        <label>ISBN<input name="isbn" inputmode="numeric" placeholder="ISBN-13 (optional)"></label>
+        <label>Seiten<input name="pages" type="number" min="1" placeholder="z. B. 480"></label>
+      </div>
+      <div class="form-row">
+        <label>Bereich<select name="shelf"><option value="library">Meine Bibliothek</option><option value="wishlist">Wunschliste</option></select></label>
+        <label>Format<select name="format"><option value="">Keine Angabe</option><option>Hardcover</option><option>Taschenbuch</option><option>E-Book</option><option>Hörbuch</option></select></label>
+      </div>
+      <div class="form-row">
+        <label>Lesestatus<select name="status"><option>Ungelesen</option><option>Begonnen</option><option>Pausiert</option><option>Gelesen</option></select></label>
+        <label>Gelesen am<input name="finished" type="date"></label>
+        <label>Farbschnitt<select name="edges"><option value="unknown">Nicht angegeben</option><option value="yes">Mit Farbschnitt</option><option value="no">Ohne Farbschnitt</option></select></label>
+      </div>
+      <label>Bewertung<select name="rating"><option value="">Noch nicht bewertet</option><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></label>
+      <input type="hidden" name="collection">
+      <details class="tropes" id="collection-box"><summary>Sammlungen <span id="collection-count"></span></summary><div id="collection-picker" class="chips"></div></details>
+      <div class="form-row">
+        <label>Spice<select name="spice"><option value="">Keine Angabe</option><option value="1">🌶️</option><option value="2">🌶️🌶️</option><option value="3">🌶️🌶️🌶️</option><option value="4">🌶️🌶️🌶️🌶️</option><option value="5">🌶️🌶️🌶️🌶️🌶️</option></select></label>
+        <label>Tränen<select name="tears"><option value="">Keine Angabe</option><option value="1">💧</option><option value="2">💧💧</option><option value="3">💧💧💧</option><option value="4">💧💧💧💧</option><option value="5">💧💧💧💧💧</option></select></label>
+      </div>
+      <label>Gelesen bis Seite<input name="page" type="number" min="0"></label>
+      <input type="hidden" name="tropes">
+      <details class="tropes"><summary>Tropes <span id="trope-count"></span></summary><div id="trope-picker" class="chips"></div></details>
+      <label>Triggerwarnungen<textarea name="triggers" rows="2"></textarea></label>
+      <label>Lieblingszitate<textarea name="quotes" rows="3" placeholder="Ein Zitat pro Zeile"></textarea></label>
+      <label>Wo finde ich das Buch?<input name="foundAt" list="found-places" placeholder="z. B. nur bei Amazon"></label>
+      <datalist id="found-places"><option value="Amazon"><option value="Thalia"></datalist>
+      <label>Eigener Kauf-Link (optional)<input name="shopLink" type="url" placeholder="https://…"></label>
+      <label>Notizen<textarea name="notes" rows="2" placeholder="Deine Gedanken (optional)"></textarea></label>
+      
+      <div class="dialog-actions"><button type="button" class="secondary-btn hidden" id="delete-book">Löschen</button><button type="button" data-close class="secondary-btn">Abbrechen</button><button class="primary-btn" id="save-book" value="default">Speichern</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="collection-dialog">
+    <form method="dialog" id="collection-form">
+      <div class="dialog-head"><h2>Neue Sammlung</h2><button type="button" data-close class="close-btn">×</button></div>
+      <label>Name<input name="name" required placeholder="z. B. Dark Romance"></label>
+      <label>Beschreibung<input name="description" placeholder="Worum geht's in dieser Sammlung?"></label>
+      <div class="dialog-actions"><button type="button" data-close class="secondary-btn">Abbrechen</button><button class="primary-btn" value="default">Erstellen</button></div>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
