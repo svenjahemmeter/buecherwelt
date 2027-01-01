@@ -207,6 +207,39 @@ $("#import-data").addEventListener("change",async e=>{
   } catch { alert("Diese Datei ist keine gültige Sicherung."); }
   e.target.value="";
 });
+const importKey=t=>String(t||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/\(.*?\)/g,"").replace(/\s*:\s*roman\b/g,"").replace(/[^a-z0-9]+/g,"");
+const sameBook=(a,b)=>{ if(importKey(a.title)!==importKey(b.title)) return false; const x=importKey(a.author),y=importKey(b.author); const last=v=>importKey(String(v||"").split(",")[0].trim().split(/\s+/).pop()); return !x||!y||x.includes(last(b.author))||y.includes(last(a.author)); };
+function mergeBooks(incoming){
+  const next=JSON.parse(JSON.stringify(data)); let added=0,moved=0,skipped=0;
+  for(const b of incoming){
+    if(!b||!String(b.title||"").trim()) continue;
+    const owned=next.books.find(o=>o.shelf==="library"&&sameBook(o,b));
+    if(owned){skipped++;continue;}
+    const wish=next.books.find(o=>o.shelf==="wishlist"&&sameBook(o,b));
+    if(wish){
+      for(const [k,v] of Object.entries(b)) if(v&&!wish[k]) wish[k]=v;
+      wish.shelf="library"; wish.status=b.status;
+      wish.collection=[...new Set([...collectionsOf(wish.collection),...collectionsOf(b.collection)])].join("\n");
+      moved++;
+    } else { next.books.push({...b,id:newId(),shelf:"library"}); added++; }
+    for(const name of collectionsOf(b.collection)) if(!next.collections.some(c=>c.name===name)) next.collections.push({name,description:""});
+  }
+  return {next,added,moved,skipped};
+}
+$("#import-books").addEventListener("change",async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  try {
+    const list=JSON.parse(await file.text());
+    if(list.mpbImport!==1||!Array.isArray(list.books)) throw new Error();
+    const {next,added,moved,skipped}=mergeBooks(list.books);
+    if(!added&&!moved) alert("Nichts zu tun: Alle Bücher sind schon in deiner Bibliothek.");
+    else if(confirm(`${added} Bücher neu hinzufügen, ${moved} von der Wunschliste in die Bibliothek verschieben, ${skipped} schon vorhandene überspringen?`)){
+      const old=data; data=next;
+      if(save()) alert("Fertig. Deine Bücher wurden hinzugefügt."); else { data=old; render(); alert("Der Speicher reicht nicht aus. Es wurde nichts geändert."); }
+    }
+  } catch { alert("Diese Datei ist keine Bücherliste."); }
+  e.target.value="";
+});
 const collectionDialog=$("#collection-dialog");
 $("#add-collection").addEventListener("click",()=>{$("#collection-form").reset();collectionDialog.showModal();});
 $("#collection-form").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);data.collections.push({name:f.get("name").trim(),description:f.get("description").trim()});collectionDialog.close();save();});
