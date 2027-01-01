@@ -52,8 +52,17 @@ function bookCard(book) {
   card.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===card){e.preventDefault();openBook(book.shelf,book);}});
   return card;
 }
-function fillBooks(target, books, emptyTitle, emptyText) {
-  const el = $(target); el.replaceChildren();
+const VIEWS=[["cards","Karten"],["shelf","Regal"],["list","Liste"]];
+const viewOf=key=>data.settings.views?.[key] || (key==="library"&&data.settings.shelfView?"shelf":"cards");
+const openCollections=new Set();
+function viewSwitch(key){
+  const box=document.createElement("div"); box.className="view-switch"; box.setAttribute("role","group"); box.setAttribute("aria-label","Ansicht");
+  VIEWS.forEach(([id,label])=>{ const b=document.createElement("button"); b.type="button"; b.textContent=label; b.setAttribute("aria-pressed",String(viewOf(key)===id)); b.addEventListener("click",()=>{(data.settings.views ||= {})[key]=id; save();}); box.append(b); });
+  return box;
+}
+function fillBooks(target, books, emptyTitle, emptyText, key) {
+  const el = typeof target==="string"?$(target):target; el.replaceChildren(); el.classList.remove("shelf","list");
+  if (books.length && key && viewOf(key)!=="cards") el.classList.add(viewOf(key));
   if (!books.length) { el.classList.add("empty-state"); const icon=document.createElement("div");icon.className="empty-icon";icon.textContent="✧";const h=document.createElement("h3");h.textContent=emptyTitle;const p=document.createElement("p");p.textContent=emptyText;el.append(icon,h,p);return; }
   el.classList.remove("empty-state"); books.slice().reverse().forEach(b=>el.append(bookCard(b)));
 }
@@ -143,7 +152,7 @@ function renderSub(){
   filter.value=[...filter.options].some(o=>o.value===current)?current:"";
   $("#sub-count").textContent=`${books.length} ${books.length===1?"Buch wartet":"Bücher warten"} auf dich.`;
   $("#sub-result").replaceChildren();
-  fillBooks("#sub-books",books,"Dein SuB ist leer","Tippe ein Buch aus deiner Bibliothek an und setz unter „Sammlungen“ den Haken bei „SuB“.");
+  fillBooks("#sub-books",books,"Dein SuB ist leer","Tippe ein Buch aus deiner Bibliothek an und setz unter „Sammlungen“ den Haken bei „SuB“.","sub");
 }
 function render() {
   renderSub();
@@ -152,23 +161,27 @@ function render() {
   const owned = data.books.filter(b=>b.shelf==="library"), wishes=data.books.filter(b=>b.shelf==="wishlist");
   $("#owned-count").textContent=owned.length; $("#wish-count").textContent=wishes.length;
   $("#read-count").textContent=owned.filter(b=>b.status==="Gelesen").length;
-  fillBooks("#recent-books",owned.slice(-4),"Dein Regal wartet auf Geschichten","Füge dein erstes Buch hinzu und beginne, deine persönliche Sammlung aufzubauen.");
+  fillBooks("#recent-books",owned.slice(-4),"Dein Regal wartet auf Geschichten","Füge dein erstes Buch hinzu und beginne, deine persönliche Sammlung aufzubauen.","home");
   const match=(b,q)=>[b.title,b.author,b.series,b.tropes,b.isbn].join(" ").toLowerCase().includes(q.trim().toLowerCase());
   const q=$("#q-library").value, st=$("#f-status").value, ed=$("#f-edges").value, wq=$("#q-wishlist").value;
   const shown=owned.filter(b=>match(b,q)&&(!st||b.status===st)&&(!ed||b.edges===ed));
   const filtered=q||st||ed;
-  fillBooks("#library-books",shown,filtered?"Kein Buch passt dazu":"Noch ist dein Regal leer",filtered?"Ändere die Suche oder die Filter.":"Hier erscheinen alle Bücher, die du besitzt.");
-  fillBooks("#wishlist-books",wishes.filter(b=>match(b,wq)),wq?"Kein Wunsch passt dazu":"Platz für deine nächsten Obsessionen",wq?"Ändere die Suche.":"Merke dir Bücher, die bald bei dir einziehen sollen.");
-  const shelf=!!data.settings?.shelfView;
-  $("#library-books").classList.toggle("shelf",shelf&&shown.length>0);
-  $("#shelf-toggle").textContent=shelf?"Kartenansicht":"Regalansicht";
+  fillBooks("#library-books",shown,filtered?"Kein Buch passt dazu":"Noch ist dein Regal leer",filtered?"Ändere die Suche oder die Filter.":"Hier erscheinen alle Bücher, die du besitzt.","library");
+  fillBooks("#wishlist-books",wishes.filter(b=>match(b,wq)),wq?"Kein Wunsch passt dazu":"Platz für deine nächsten Obsessionen",wq?"Ändere die Suche.":"Merke dir Bücher, die bald bei dir einziehen sollen.","wishlist");
+  document.querySelectorAll("[data-view-key]").forEach(el=>el.replaceChildren(viewSwitch(el.dataset.viewKey)));
   const list=$("#collection-list"); list.replaceChildren();
   if (!data.collections.length) { const p=document.createElement("p");p.style.color="var(--muted)";p.textContent="Erstelle deine erste Sammlung – zum Beispiel Dark Romance, Thriller oder Lieblingsbücher.";list.append(p); }
-  data.collections.forEach(c=>{const el=document.createElement("article");el.className="collection-card";const h=document.createElement("h3");h.textContent=c.name;const p=document.createElement("p");p.textContent=c.description||"Deine persönliche Auswahl.";const mine=data.books.filter(b=>collectionsOf(b.collection).some(n=>same(n,c.name)));
-    const titles=document.createElement("p");titles.textContent=mine.length?mine.map(b=>b.title).join(", "):"Noch keine Bücher.";
+  data.collections.forEach(c=>{
+    const mine=data.books.filter(b=>collectionsOf(b.collection).some(n=>same(n,c.name)));
+    const el=document.createElement("details"); el.className="collection-card"; el.open=openCollections.has(c.name);
+    const head=document.createElement("summary"); const h=document.createElement("h3"); h.textContent=c.name; const n=document.createElement("span"); n.textContent=`${mine.length} ${mine.length===1?"Buch":"Bücher"}`; head.append(h,n);
+    const p=document.createElement("p"); p.textContent=c.description||"Deine persönliche Auswahl.";
+    const grid=document.createElement("div"); grid.className="book-grid";
+    const fill=()=>{ if(el.open) fillBooks(grid,mine,"Noch keine Bücher","Setz bei einem Buch unter „Sammlungen“ den Haken.","collections"); };
+    el.addEventListener("toggle",()=>{ el.open?openCollections.add(c.name):openCollections.delete(c.name); fill(); });
     const del=document.createElement("button");del.className="text-btn";del.textContent="Sammlung löschen";
     del.addEventListener("click",()=>{if(confirm(`Sammlung „${c.name}“ löschen? Die Bücher bleiben erhalten.`)){data.collections=data.collections.filter(x=>x!==c);save();}});
-    el.append(h,p,titles,del);list.append(el);});
+    el.append(head,p,grid,del); list.append(el); fill(); });
   fillCollections();
 }
 const bookDialog=$("#book-dialog");
@@ -373,7 +386,6 @@ document.querySelectorAll(".photo").forEach(input=>input.addEventListener("chang
   } catch { $("#scan-status").textContent="Dieses Bild konnte nicht gelesen werden. Bitte wähle ein anderes."; }
 }));
 ["#q-library","#q-wishlist","#f-status","#f-edges"].forEach(s=>$(s).addEventListener("input",render));
-$("#shelf-toggle").addEventListener("click",()=>{data.settings.shelfView=!data.settings.shelfView;save();});
 [["#owned-count","library",""],["#wish-count","wishlist",""],["#read-count","library","Gelesen"]].forEach(([id,view,st])=>{
   const card=$(id).closest(".stat-card"); card.tabIndex=0; card.setAttribute("role","button");
   const go=()=>{ $("#q-library").value=""; $("#q-wishlist").value=""; $("#f-status").value=st; $("#f-edges").value=""; render(); showView(view); window.scrollTo(0,0); };

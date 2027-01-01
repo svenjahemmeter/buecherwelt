@@ -56,6 +56,7 @@
           <article class="stat-card"><span>Bereits gelesen</span><strong id="read-count">0</strong><small>Geschichten erlebt</small></article>
         </div>
         <div class="section-heading"><div><p class="eyebrow">DEIN REGAL</p><h2>Zuletzt hinzugefügt</h2></div><button class="text-btn" data-view="library">Alle Bücher ansehen →</button></div>
+        <div data-view-key="home"></div>
         <div id="recent-books" class="book-grid empty-state"><div class="empty-icon">♧</div><h3>Dein Regal wartet auf Geschichten</h3><p>Füge dein erstes Buch hinzu und beginne, deine persönliche Sammlung aufzubauen.</p></div>
       </section>
 
@@ -65,25 +66,29 @@
           <input id="q-library" type="search" placeholder="Titel, Autor, Reihe, Trope oder ISBN" aria-label="Bibliothek durchsuchen">
           <select id="f-status" aria-label="Lesestatus"><option value="">Jeder Lesestatus</option><option>Ungelesen</option><option>Begonnen</option><option>Pausiert</option><option>Gelesen</option></select>
           <select id="f-edges" aria-label="Farbschnitt"><option value="">Mit und ohne Farbschnitt</option><option value="yes">Mit Farbschnitt</option><option value="no">Ohne Farbschnitt</option></select>
-          <button type="button" class="secondary-btn" id="shelf-toggle"></button>
+          
         </div>
+        <div data-view-key="library"></div>
         <div id="library-books" class="book-grid empty-state"><div class="empty-icon">▤</div><h3>Noch ist dein Regal leer</h3><p>Hier erscheinen alle Bücher, die du besitzt.</p></div>
       </section>
 
       <section id="wishlist-view" class="view hidden">
         <div class="section-heading"><div><p class="eyebrow">WAS ALS NÄCHSTES KOMMT</p><h2>Meine Wunschliste</h2></div><button class="primary-btn" id="add-wish">＋ Wunsch hinzufügen</button></div>
         <div class="toolbar"><input id="q-wishlist" type="search" placeholder="Wunschliste durchsuchen" aria-label="Wunschliste durchsuchen"></div>
+        <div data-view-key="wishlist"></div>
         <div id="wishlist-books" class="book-grid empty-state"><div class="empty-icon">♡</div><h3>Platz für deine nächsten Obsessionen</h3><p>Merke dir Bücher, die bald bei dir einziehen sollen.</p></div>
       </section>
 
       <section id="collections-view" class="view hidden">
         <div class="section-heading"><div><p class="eyebrow">NACH DEINEN REGELN</p><h2>Deine Sammlungen</h2></div><button class="primary-btn" id="add-collection">＋ Sammlung erstellen</button></div>
+        <div data-view-key="collections"></div>
         <div id="collection-list" class="collection-grid"></div>
       </section>
       <section id="sub-view" class="view hidden">
         <p id="sub-count"></p>
         <div class="toolbar"><select id="sub-filter" aria-label="Sammlung für die Zufallswahl"></select><button type="button" class="primary-btn" id="sub-random">🔮 Was lese ich als Nächstes?</button></div>
         <div id="sub-result" role="status"></div>
+        <div data-view-key="sub"></div>
         <div id="sub-books" class="book-grid"></div>
       </section>
       <section id="stats-view" class="view hidden">
