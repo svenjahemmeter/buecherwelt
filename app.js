@@ -281,20 +281,32 @@ async function lookup(){
   const f=$("#book-form").elements, isbn=f.isbn.value.replace(/[^0-9Xx]/g,"");
   if(isbn.length!==10&&isbn.length!==13) return status("Bitte eine ISBN mit 10 oder 13 Stellen eingeben.");
   status("Suche Buchdaten …"); let found=null, failed=0;
+  const person=n=>n.replace(/\[.*?\]/g,"").trim().split(", ").reverse().join(" ");
+  const tidy=t=>t.replace(/[\u0098\u009c]/g,"").split(" / ")[0].split(" : ")[0].trim();
+  // 1. Deutsche Nationalbibliothek
   try {
-    const r=await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`); if(!r.ok) throw 0;
-    const v=(await r.json()).items?.[0]?.volumeInfo;
-    if(v) found={title:v.title,author:v.authors?.join(", "),pages:v.pageCount||"",cover:v.imageLinks?.thumbnail?.replace("http:","https:")};
+    const r=await fetch(`https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&query=num%3D${isbn}&recordSchema=oai_dc`); if(!r.ok) throw 0;
+    const xml=new DOMParser().parseFromString(await r.text(),"text/xml");
+    const get=n=>[...xml.getElementsByTagName("record")[0]?.getElementsByTagName("dc:"+n)||[]].map(e=>e.textContent);
+    const title=get("title")[0];
+    if(title){
+      const people=get("creator"), authors=people.filter(p=>p.includes("[Verfasser"));
+      found={title:tidy(title),author:(authors.length?authors:people).map(person).join(", "),pages:get("format").join(" ").match(/(\d+)\s*(Seiten|S\.)/)?.[1]||""};
+    }
   } catch { failed++; }
-  if(!found?.cover) try {
+  // 2. Open Library als Ersatz
+  if(!found) try {
     const r=await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`); if(!r.ok) throw 0;
     const v=(await r.json())[`ISBN:${isbn}`];
-    if(v) found={title:found?.title||v.title,author:found?.author||v.authors?.map(a=>a.name).join(", "),pages:found?.pages||v.number_of_pages||"",cover:v.cover?.medium};
+    if(v) found={title:v.title,author:v.authors?.map(a=>a.name).join(", "),pages:v.number_of_pages||""};
   } catch { failed++; }
   if(!found) return status(failed?"Abruf nicht möglich. Prüfe deine Verbindung oder versuch es später.":"Zu dieser ISBN wurde nichts gefunden. Bitte trag die Daten selbst ein.");
+  // Cover, falls Open Library eines hat
+  const url=`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`;
+  if(await new Promise(res=>{const i=new Image();i.onload=()=>res(true);i.onerror=()=>res(false);i.src=url;})) found.cover=url;
   for(const k in found) if(found[k] && !(k==="cover" && f.cover.value.startsWith("data:"))) f[k].value=found[k];
   showCover();
-  status("Daten übernommen. Bitte kurz prüfen und speichern.");
+  status(f.cover.value?"Daten übernommen. Bitte kurz prüfen und speichern.":"Daten übernommen. Kein Cover gefunden, du kannst es selbst fotografieren.");
 }
 $("#lookup-btn").addEventListener("click",lookup);
 let stream=null;
